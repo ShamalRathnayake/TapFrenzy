@@ -14,6 +14,13 @@ struct ContentView: View {
         case idle, playing, over
     }
 
+    let bgColor = Color(red: 6 / 255, green: 7 / 255, blue: 11 / 255)
+    let card = Color(red: 18 / 255, green: 20 / 255, blue: 27 / 255)
+    let border = Color(red: 35 / 255, green: 38 / 255, blue: 47 / 255)
+    let grayText = Color(red: 154 / 255, green: 160 / 255, blue: 176 / 255)
+    let lime = Color(red: 198 / 255, green: 255 / 255, blue: 61 / 255)
+    let amber = Color(red: 255 / 255, green: 181 / 255, blue: 71 / 255)
+
     @State private var score = 0
     @AppStorage("bestScore") private var bestScore = 0
     @State private var maxTime: Double = 10.0
@@ -29,9 +36,10 @@ struct ContentView: View {
     }
 
     private var barColor: Color {
-        if phase != .playing { return Color.green }
-        if progress > 0.6 { return Color.green }
-        if progress > 0.3 { return Color.yellow }
+        if phase != .playing { return lime }
+        if progress > 0.8 { return .green }
+        if progress > 0.6 { return lime }
+        if progress > 0.3 { return amber }
         return Color.red
     }
 
@@ -79,8 +87,8 @@ struct ContentView: View {
 
                 Text("score").foregroundStyle(.gray)
                 Text("\(score)")
-                    .font(.system(size: 68, weight: .bold))
-                    .foregroundStyle(.green)
+                    .font(.system(size: 80, weight: .heavy))
+                    .foregroundStyle(.white)
 
                 Text(combo > 0 ? "Combo X \(combo)" : "")
                     .font(.system(size: 25, weight: .bold))
@@ -111,7 +119,10 @@ struct ContentView: View {
                 Button {
                     tap()
                 } label: {
-                    Text("TAP").padding(75).background(.green).clipShape(
+                    Text("TAP").frame(width: 200, height: 200).background(
+                        lime
+                    )
+                    .clipShape(
                         Circle()
                     )
                     .font(.system(size: 36, weight: .bold)).foregroundStyle(
@@ -124,7 +135,7 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding()
-            .background(.black)
+            .background(bgColor)
             .foregroundColor(.white)
 
             if phase == .over {
