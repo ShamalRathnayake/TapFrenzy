@@ -80,8 +80,29 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             VStack(alignment: .center, spacing: 24) {
-                Text("Tap Frenzy")
-                    .font(.system(size: 36, weight: .bold))
+                HStack(alignment: .center) {
+                    Text("Tap Frenzy")
+                        .font(.system(size: 36, weight: .bold))
+
+                    Spacer()
+
+                    HStack(alignment: .center) {
+                        Text("Best").font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(grayText)
+                        Text("\(bestScore)").font(
+                            .system(size: 20, weight: .bold)
+                        ).foregroundStyle(lime)
+                    }.padding(10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 25).fill(card)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 25).stroke(
+                                border,
+                                lineWidth: 3
+                            )
+                        )
+                }
 
                 Spacer()
 
