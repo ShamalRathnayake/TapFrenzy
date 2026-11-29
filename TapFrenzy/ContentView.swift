@@ -32,7 +32,7 @@ struct ContentView: View {
     @AppStorage("bestScore") private var bestScore = 0
     private var maxTime: Double = 10.0
     @State private var spentTime: Double = 0.0
-    @State private var phase: GamePhase = .over
+    @State private var phase: GamePhase = .idle
     @State private var lastTappedTime: Date? = nil
     @State private var combo: Int = 1
     @State private var tapCount = 0
