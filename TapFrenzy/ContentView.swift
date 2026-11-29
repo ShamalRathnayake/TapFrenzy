@@ -16,6 +16,8 @@ struct ContentView: View {
     @State private var spentTime: Double = 0.0
     @State private var isPlaying: Bool = false
     @State private var isGameOver: Bool = false
+    @State private var lastTappedTime: Date? = nil
+    @State private var combo: Int = 0
     private var progress: Double {
         guard maxTime > 0 else { return 0 }
 
@@ -36,7 +38,18 @@ struct ContentView: View {
         guard !isGameOver else { return }
         if !isPlaying { isPlaying = true }
 
-        score += 1
+        let now = Date()
+        let gap = now.timeIntervalSince(lastTappedTime ?? now)
+
+        if gap < 0.175 {
+            combo += 1
+            score += 1 * combo
+        } else {
+            score += 1
+            combo = 0
+        }
+
+        lastTappedTime = now
     }
 
     func gameOver() {
@@ -67,6 +80,10 @@ struct ContentView: View {
                 Text("\(score)")
                     .font(.system(size: 68, weight: .bold))
                     .foregroundStyle(.green)
+
+                Text(combo > 0 ? "Combo X \(combo)" : "")
+                    .font(.system(size: 25, weight: .bold))
+                    .foregroundStyle(.purple)
 
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
