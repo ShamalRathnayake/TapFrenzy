@@ -23,7 +23,7 @@ struct ContentView: View {
 
     @State private var score = 0
     @AppStorage("bestScore") private var bestScore = 0
-    @State private var maxTime: Double = 10.0
+    private var maxTime: Double = 10.0
     @State private var spentTime: Double = 0.0
     @State private var phase: GamePhase = .idle
     @State private var lastTappedTime: Date? = nil
@@ -106,33 +106,75 @@ struct ContentView: View {
 
                 Spacer()
 
-                Text("score").foregroundStyle(.gray)
-                Text("\(score)")
-                    .font(.system(size: 80, weight: .heavy))
-                    .foregroundStyle(.white)
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .center) {
 
-                Text(combo > 0 ? "Combo X \(combo)" : "")
-                    .font(.system(size: 25, weight: .bold))
-                    .foregroundStyle(.purple)
-
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.9))
-                        Capsule().fill(barColor.opacity(1)).frame(
-                            width: max(0, ceil(geo.size.width * progress))
+                        Text("score").foregroundStyle(grayText).font(
+                            .system(size: 18)
                         )
-                    }
-                }
-                .frame(height: 10)
-                .padding(.horizontal, 30)
-                .animation(.linear(duration: 0.1), value: progress)
 
-                Text(
-                    phase == .playing
-                        ? "\(Int(ceil(maxTime - spentTime)))s left"
-                        : "tap to start"
-                ).font(.system(.body, design: .monospaced)).foregroundColor(
-                    .gray
+                        Spacer()
+
+                        Text(
+                            "Combo x\(Text("\(combo)" ).font(.system(size: 20, weight: .bold)))!"
+                        ).font(
+                                .system(size: 16, weight: .semibold)
+                            ).padding(.vertical, 7).padding(.horizontal, 15)
+                            .foregroundStyle(.black).background(
+                                RoundedRectangle(cornerRadius: 25).fill(
+                                    lime
+                                )
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 25).stroke(
+                                    border,
+                                    lineWidth: 3
+                                )
+                            ).opacity(combo > 0 ? 1 : 0)
+
+                    }
+
+                    Spacer()
+
+                    Text("\(score)")
+                        .font(.system(size: 80, weight: .heavy))
+                        .foregroundStyle(.white).frame(
+                            maxWidth: .infinity,
+                            alignment: .center
+                        )
+
+                    Spacer()
+
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.white.opacity(0.9))
+                            Capsule().fill(barColor.opacity(1)).frame(
+                                width: max(0, ceil(geo.size.width * progress))
+                            )
+                        }
+                    }
+                    .frame(height: 10)
+                    .padding(.vertical, 20)
+                    .animation(.linear(duration: 0.1), value: progress)
+
+                    Text(
+                        phase == .playing
+                            ? "\(Int(ceil(maxTime - spentTime)))s left"
+                            : "tap to start"
+                    ).font(.system(.body, design: .monospaced)).foregroundColor(
+                        .gray
+                    ).frame(
+                        maxWidth: phase != .playing
+                            ? .infinity : nil
+                    )
+
+                }.frame(maxWidth: .infinity, ).padding(25).background(
+                    RoundedRectangle(cornerRadius: 25).fill(card)
+                ).overlay(
+                    RoundedRectangle(cornerRadius: 25).stroke(
+                        border,
+                        lineWidth: 3
+                    )
                 )
 
                 Spacer()
