@@ -10,12 +10,15 @@ import SwiftUI
 
 struct ContentView: View {
 
+    enum GamePhase {
+        case idle, playing, over
+    }
+
     @State private var score = 0
     @AppStorage("bestScore") private var bestScore = 0
     @State private var maxTime: Double = 10.0
     @State private var spentTime: Double = 0.0
-    @State private var isPlaying: Bool = false
-    @State private var isGameOver: Bool = false
+    @State private var phase: GamePhase = .idle
     @State private var lastTappedTime: Date? = nil
     @State private var combo: Int = 0
     private var progress: Double {
@@ -26,7 +29,7 @@ struct ContentView: View {
     }
 
     private var barColor: Color {
-        if !isPlaying { return Color.green }
+        if phase != .playing { return Color.green }
         if progress > 0.6 { return Color.green }
         if progress > 0.3 { return Color.yellow }
         return Color.red
@@ -35,8 +38,8 @@ struct ContentView: View {
     let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
     func tap() {
-        guard !isGameOver else { return }
-        if !isPlaying { isPlaying = true }
+        guard phase != .over else { return }
+        if phase != .playing { phase = .playing }
 
         let now = Date()
         let gap = now.timeIntervalSince(lastTappedTime ?? now)
@@ -53,17 +56,15 @@ struct ContentView: View {
     }
 
     func gameOver() {
-        guard isPlaying else { return }
-        isPlaying = false
-        isGameOver = true
+        guard phase == .playing else { return }
+        phase = .over
         if score > bestScore {
             bestScore = Int(score)
         }
     }
 
     func reset() {
-        isGameOver = false
-        isPlaying = false
+        phase = .idle
         score = 0
         spentTime = 0
     }
@@ -98,7 +99,7 @@ struct ContentView: View {
                 .animation(.linear(duration: 0.1), value: progress)
 
                 Text(
-                    isPlaying
+                    phase == .playing
                         ? "\(Int(ceil(maxTime - spentTime)))s left"
                         : "tap to start"
                 ).font(.system(.body, design: .monospaced)).foregroundColor(
@@ -126,12 +127,12 @@ struct ContentView: View {
             .background(.black)
             .foregroundColor(.white)
 
-            if isGameOver {
+            if phase == .over {
                 gameOverView
             }
         }
         .onReceive(timer) { _ in
-            guard isPlaying else { return }
+            guard phase == .playing else { return }
             spentTime += 0.1
             if spentTime >= maxTime {
                 gameOver()
