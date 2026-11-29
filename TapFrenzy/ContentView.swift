@@ -14,6 +14,13 @@ struct ContentView: View {
         case idle, playing, over
     }
 
+    enum RipplePhase: CaseIterable {
+        case hidden, start, end
+
+        var scale: CGFloat { self == .end ? 1.3 : 1 }
+        var opacity: Double { self == .start ? 0.8 : 0 }
+    }
+
     let bgColor = Color(red: 6 / 255, green: 7 / 255, blue: 11 / 255)
     let card = Color(red: 18 / 255, green: 20 / 255, blue: 27 / 255)
     let border = Color(red: 35 / 255, green: 38 / 255, blue: 47 / 255)
@@ -28,6 +35,7 @@ struct ContentView: View {
     @State private var phase: GamePhase = .idle
     @State private var lastTappedTime: Date? = nil
     @State private var combo: Int = 1
+    @State private var tapCount = 0
     private var progress: Double {
         guard maxTime > 0 else { return 0 }
 
@@ -72,6 +80,8 @@ struct ContentView: View {
         resetCombo(isTap: true)
         let now = Date()
         lastTappedTime = now
+
+        tapCount += 1
     }
 
     func gameOver() {
@@ -192,18 +202,34 @@ struct ContentView: View {
 
                 Spacer()
 
-                Button {
-                    tap()
-                } label: {
-                    Text("TAP").frame(width: 200, height: 200).background(
-                        lime
-                    )
-                    .clipShape(
-                        Circle()
-                    )
-                    .font(.system(size: 36, weight: .bold)).foregroundStyle(
-                        .black
-                    )
+                ZStack(alignment: .center) {
+
+                    Circle()
+                        .stroke(lime, lineWidth: 2)
+                        .frame(width: 200, height: 200)
+                        .phaseAnimator(RipplePhase.allCases, trigger: tapCount)
+                    { content, phase in
+                        content
+                            .scaleEffect(phase.scale)
+                            .opacity(phase.opacity)
+                    } animation: { phase in
+                        phase == .end
+                            ? .easeOut(duration: 0.3) : .linear(duration: 0.01)
+                    }
+
+                    Button {
+                        tap()
+                    } label: {
+                        Text("TAP").frame(width: 200, height: 200).background(
+                            lime
+                        )
+                        .clipShape(
+                            Circle()
+                        )
+                        .font(.system(size: 36, weight: .bold)).foregroundStyle(
+                            .black
+                        )
+                    }
                 }
 
                 Spacer()
