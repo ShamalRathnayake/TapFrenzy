@@ -27,7 +27,7 @@ struct ContentView: View {
     @State private var spentTime: Double = 0.0
     @State private var phase: GamePhase = .idle
     @State private var lastTappedTime: Date? = nil
-    @State private var combo: Int = 0
+    @State private var combo: Int = 1
     private var progress: Double {
         guard maxTime > 0 else { return 0 }
 
@@ -45,21 +45,32 @@ struct ContentView: View {
 
     let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
+    func resetCombo(isTap: Bool) {
+        let now = Date()
+        let gap = now.timeIntervalSince(lastTappedTime ?? now)
+
+        if isTap {
+            if gap < 0.3 {
+                combo += 1
+                score += 1 * combo
+            } else {
+                score += 1
+                combo = 0
+            }
+        } else {
+            if gap > 0.3 {
+                combo = 0
+            }
+        }
+
+    }
+
     func tap() {
         guard phase != .over else { return }
         if phase != .playing { phase = .playing }
 
+        resetCombo(isTap: true)
         let now = Date()
-        let gap = now.timeIntervalSince(lastTappedTime ?? now)
-
-        if gap < 0.175 {
-            combo += 1
-            score += 1 * combo
-        } else {
-            score += 1
-            combo = 0
-        }
-
         lastTappedTime = now
     }
 
@@ -75,6 +86,8 @@ struct ContentView: View {
         phase = .idle
         score = 0
         spentTime = 0
+        combo = 0
+        lastTappedTime = nil
     }
 
     var body: some View {
@@ -208,6 +221,7 @@ struct ContentView: View {
         .onReceive(timer) { _ in
             guard phase == .playing else { return }
             spentTime += 0.1
+            resetCombo(isTap: false)
             if spentTime >= maxTime {
                 gameOver()
             }
