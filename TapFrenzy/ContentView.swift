@@ -32,10 +32,16 @@ struct ContentView: View {
     @AppStorage("bestScore") private var bestScore = 0
     private var maxTime: Double = 10.0
     @State private var spentTime: Double = 0.0
-    @State private var phase: GamePhase = .idle
+    @State private var phase: GamePhase = .over
     @State private var lastTappedTime: Date? = nil
     @State private var combo: Int = 1
     @State private var tapCount = 0
+    @State private var trickTimeLeft = 0
+    @State private var trickCount = 0
+    private var maxTricks = 5
+
+    private var isTrickActive: Bool { trickTimeLeft > 0 }
+
     private var progress: Double {
         guard maxTime > 0 else { return 0 }
 
@@ -58,7 +64,10 @@ struct ContentView: View {
         let gap = now.timeIntervalSince(lastTappedTime ?? now)
 
         if isTap {
-            if gap < 0.3 {
+            if isTrickActive && score > 0 {
+                combo = 0
+                score -= 1
+            } else if gap < 0.3 {
                 combo += 1
                 score += 1 * combo
             } else {
@@ -98,6 +107,17 @@ struct ContentView: View {
         spentTime = 0
         combo = 0
         lastTappedTime = nil
+        trickCount = 0
+        trickTimeLeft = 0
+    }
+
+    func processTricks() {
+        if isTrickActive {
+            trickTimeLeft -= 1
+        } else if trickCount < maxTricks && Double.random(in: 0...1) < 0.2 {
+            trickTimeLeft = 5
+            trickCount += 1
+        }
     }
 
     var body: some View {
@@ -138,14 +158,20 @@ struct ContentView: View {
 
                         Spacer()
 
-                        Text(
-                            "Combo x\(Text("\(combo)" ).font(.system(size: 20, weight: .bold)))!"
-                        ).font(
+                        (!isTrickActive
+                            ? Text(
+                                "Combo x\(Text("\(combo)" ).font(.system(size: 20, weight: .bold)))!"
+                            )
+                            : Text(
+                                "Lost 1 point!"
+                            )
+
+                            ).font(
                                 .system(size: 16, weight: .semibold)
                             ).padding(.vertical, 7).padding(.horizontal, 15)
                             .foregroundStyle(.black).background(
                                 RoundedRectangle(cornerRadius: 25).fill(
-                                    lime
+                                    isTrickActive ? .red : lime
                                 )
                             )
                             .overlay(
@@ -153,7 +179,7 @@ struct ContentView: View {
                                     border,
                                     lineWidth: 3
                                 )
-                            ).opacity(combo > 0 ? 1 : 0)
+                            ).opacity(combo > 0 || isTrickActive ? 1 : 0)
 
                     }
 
@@ -205,7 +231,7 @@ struct ContentView: View {
                 ZStack(alignment: .center) {
 
                     Circle()
-                        .stroke(lime, lineWidth: 2)
+                        .stroke(!isTrickActive ? lime : .red, lineWidth: 2)
                         .frame(width: 200, height: 200)
                         .phaseAnimator(RipplePhase.allCases, trigger: tapCount)
                     { content, phase in
@@ -221,13 +247,13 @@ struct ContentView: View {
                         tap()
                     } label: {
                         Text("TAP").frame(width: 200, height: 200).background(
-                            lime
+                            !isTrickActive ? lime : .red
                         )
                         .clipShape(
                             Circle()
                         )
                         .font(.system(size: 36, weight: .bold)).foregroundStyle(
-                            .black
+                            !isTrickActive ? .black : .white
                         )
                     }
                 }
@@ -248,6 +274,7 @@ struct ContentView: View {
             guard phase == .playing else { return }
             spentTime += 0.1
             resetCombo(isTap: false)
+            processTricks()
             if spentTime >= maxTime {
                 gameOver()
             }
