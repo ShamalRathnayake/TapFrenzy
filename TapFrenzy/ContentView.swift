@@ -257,9 +257,7 @@ struct ContentView: View {
     var gameOverView: some View {
         ZStack(alignment: .center) {
 
-            VStack(spacing: 20, ) {
-
-                Spacer()
+            VStack(alignment: .center, spacing: 20) {
 
                 Text("Time's up")
                     .font(.largeTitle.bold())
@@ -271,30 +269,44 @@ struct ContentView: View {
 
                 Text("\(score)")
                     .font(.system(size: 72, weight: .black))
-                    .foregroundColor(.green)
+                    .foregroundColor(lime)
+                
+                Spacer().frame(height: 2)
 
                 HStack {
-                    Text("Best:").foregroundColor(.gray)
-                    Text("\(bestScore)").foregroundColor(.yellow)
+                    Text("Best").foregroundColor(.gray)
+                    Spacer()
+                    Text("\(bestScore)").font(.system(size: 18, weight: .bold)).foregroundColor(.white)
                 }
                 .font(.system(.title3, design: .monospaced))
+                .frame(maxWidth: .infinity)
+                .padding(15)
+                .background(RoundedRectangle(cornerRadius: 24).fill(bgColor))
 
+                Spacer().frame(height: 15)
+                
                 Button {
                     reset()
                 } label: {
                     Text("Play Again")
                         .font(.title3.bold())
                         .foregroundColor(.black)
+                        .frame(maxWidth: .infinity)
                         .padding(.horizontal, 40)
                         .padding(.vertical, 16)
-                        .background(Capsule().fill(.green))
+                        .background(Capsule().fill(lime))
                 }
 
-                Spacer()
             }
-        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding()
-            .background(.black)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 24)
+            .background(RoundedRectangle(cornerRadius: 24).fill(card))
+            .overlay(RoundedRectangle(cornerRadius: 24).stroke(border, lineWidth: 3))
+            .padding(.horizontal, 24)
+            
+        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .background(bgColor)
             .foregroundColor(.white)
     }
 }
