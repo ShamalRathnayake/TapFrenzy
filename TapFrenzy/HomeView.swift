@@ -153,8 +153,7 @@ struct HomeView: View {
 
                 Spacer()
                 NavigationLink {
-                    Text("Light It Up coming soon")
-                        .foregroundStyle(Color.grayText)
+                    LightItUpView()
                 } label: {
                     VStack(alignment: .center, spacing: 12) {
 
