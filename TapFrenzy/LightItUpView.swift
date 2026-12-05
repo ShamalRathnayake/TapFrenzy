@@ -40,6 +40,12 @@ struct LightItUpView: View {
             return 0.6...1.0
         }
 
+        var color: Color {
+            if self == .one { return Color.amber }
+            if self == .two { return Color.sky }
+            return Color.pink
+        }
+
         static func forTime(_ time: Double) -> Level {
             if time < 10 { return .one }
             if time < 20 { return .two }
@@ -88,7 +94,7 @@ struct LightItUpView: View {
 
     func cardColor(_ card: Card) -> Color {
         if flashIndex == card.id { return flashColor }
-        if card.isLit { return Color.amber }
+        if card.isLit { return level.color }
         return Color.tileOff
     }
 
@@ -240,7 +246,7 @@ struct LightItUpView: View {
                         statBlock(
                             title: "LEVEL",
                             value: "\(level.rawValue)",
-                            color: Color.amber,
+                            color: level.color,
                             alignment: .center
                         )
 
@@ -257,7 +263,7 @@ struct LightItUpView: View {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color.tileOff)
-                            Capsule().fill(Color.amber).frame(
+                            Capsule().fill(level.color).frame(
                                 width: max(0, ceil(geo.size.width * progress))
                             )
                         }
