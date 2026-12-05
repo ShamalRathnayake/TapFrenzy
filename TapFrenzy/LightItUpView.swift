@@ -46,9 +46,10 @@ struct LightItUpView: View {
             return Color.pink
         }
 
-        static func forTime(_ time: Double) -> Level {
-            if time < 10 { return .one }
-            if time < 20 { return .two }
+        static func forTime(_ time: Double, roundLength: Double) -> Level {
+            let part = roundLength / 3
+            if time < part { return .one }
+            if time < part * 2 { return .two }
             return .three
         }
     }
@@ -61,7 +62,9 @@ struct LightItUpView: View {
 
     @State private var score = 0
     @AppStorage("lightBestScore") private var bestScore = 0
-    private var maxTime: Double = 30.0
+    @AppStorage("roundLength") private var roundLength = 30
+    private var maxTime: Double { Double(roundLength) }
+    private let roundOptions = [30, 60, 90]
     @State private var spentTime: Double = 0.0
     @State private var phase: GamePhase = .idle
     @State private var level: Level = .one
@@ -161,7 +164,7 @@ struct LightItUpView: View {
     }
 
     func updateLevel() {
-        let newLevel = Level.forTime(spentTime)
+        let newLevel = Level.forTime(spentTime, roundLength: maxTime)
         guard newLevel != level else { return }
 
         withAnimation(.easeInOut) {
@@ -295,6 +298,43 @@ struct LightItUpView: View {
                         lineWidth: 3
                     )
                 )
+
+                HStack(spacing: 6) {
+                    ForEach(roundOptions, id: \.self) { seconds in
+                        Button {
+                            roundLength = seconds
+                        } label: {
+                            Text("\(seconds)s").font(
+                                .system(size: 16, weight: .bold)
+                            )
+                            .foregroundStyle(
+                                roundLength == seconds ? Color.black : Color.grayText
+                            )
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(
+                                Capsule().fill(
+                                    roundLength == seconds ? Color.amber : Color.clear
+                                )
+                            )
+                            .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }.padding(6)
+                    .background(
+                        Capsule().fill(Color.card)
+                    )
+                    .overlay(
+                        Capsule()
+                            .stroke(
+                                Color.border,
+                                lineWidth: 3
+                            )
+                    )
+                    .disabled(phase != .idle)
+                    .opacity(phase == .idle ? 1 : 0.4)
+                    .animation(.easeInOut(duration: 0.2), value: roundLength)
 
                 Spacer()
 
