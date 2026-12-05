@@ -1,5 +1,5 @@
 //
-//  ContentView.swift
+//  TapFrenzyView.swift
 //  TapFrenzy
 //
 //  Created by Shamal Rathnayake on 2026-11-15.
@@ -8,7 +8,8 @@
 public import Combine
 import SwiftUI
 
-struct ContentView: View {
+
+struct TapFrenzyView: View {
 
     enum GamePhase {
         case idle, playing, over
@@ -21,12 +22,7 @@ struct ContentView: View {
         var opacity: Double { self == .start ? 0.8 : 0 }
     }
 
-    let bgColor = Color(red: 6 / 255, green: 7 / 255, blue: 11 / 255)
-    let card = Color(red: 18 / 255, green: 20 / 255, blue: 27 / 255)
-    let border = Color(red: 35 / 255, green: 38 / 255, blue: 47 / 255)
-    let grayText = Color(red: 154 / 255, green: 160 / 255, blue: 176 / 255)
-    let lime = Color(red: 198 / 255, green: 255 / 255, blue: 61 / 255)
-    let amber = Color(red: 255 / 255, green: 181 / 255, blue: 71 / 255)
+    
 
     @State private var score = 0
     @AppStorage("bestScore") private var bestScore = 0
@@ -50,10 +46,10 @@ struct ContentView: View {
     }
 
     private var barColor: Color {
-        if phase != .playing { return lime }
+        if phase != .playing { return Color.lime }
         if progress > 0.8 { return .green }
-        if progress > 0.6 { return lime }
-        if progress > 0.3 { return amber }
+        if progress > 0.6 { return Color.lime }
+        if progress > 0.3 { return Color.amber }
         return Color.red
     }
 
@@ -131,17 +127,18 @@ struct ContentView: View {
 
                     HStack(alignment: .center) {
                         Text("Best").font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(grayText)
+                            .foregroundStyle(Color.grayText)
                         Text("\(bestScore)").font(
                             .system(size: 20, weight: .bold)
-                        ).foregroundStyle(lime)
+                        ).foregroundStyle(Color.lime)
                     }.padding(10)
                         .background(
-                            RoundedRectangle(cornerRadius: 25).fill(card)
+                            RoundedRectangle(cornerRadius: 25).fill(Color.card)
                         )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 25).stroke(
-                                border,
+                            RoundedRectangle(cornerRadius: 25)
+                                .stroke(
+                                Color.border,
                                 lineWidth: 3
                             )
                         )
@@ -152,7 +149,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .center) {
 
-                        Text("score").foregroundStyle(grayText).font(
+                        Text("score").foregroundStyle(Color.grayText).font(
                             .system(size: 18)
                         )
 
@@ -171,12 +168,12 @@ struct ContentView: View {
                             ).padding(.vertical, 7).padding(.horizontal, 15)
                             .foregroundStyle(.black).background(
                                 RoundedRectangle(cornerRadius: 25).fill(
-                                    isTrickActive ? .red : lime
+                                    isTrickActive ? Color.red : Color.lime
                                 )
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 25).stroke(
-                                    border,
+                                    Color.border,
                                     lineWidth: 3
                                 )
                             ).opacity(combo > 0 || isTrickActive ? 1 : 0)
@@ -218,10 +215,10 @@ struct ContentView: View {
                     )
 
                 }.frame(maxWidth: .infinity, ).padding(25).background(
-                    RoundedRectangle(cornerRadius: 25).fill(card)
+                    RoundedRectangle(cornerRadius: 25).fill(Color.card)
                 ).overlay(
                     RoundedRectangle(cornerRadius: 25).stroke(
-                        border,
+                        Color.border,
                         lineWidth: 3
                     )
                 )
@@ -231,7 +228,7 @@ struct ContentView: View {
                 ZStack(alignment: .center) {
 
                     Circle()
-                        .stroke(!isTrickActive ? lime : .red, lineWidth: 2)
+                        .stroke(!isTrickActive ? Color.lime : .red, lineWidth: 2)
                         .frame(width: 200, height: 200)
                         .phaseAnimator(RipplePhase.allCases, trigger: tapCount)
                     { content, phase in
@@ -247,7 +244,7 @@ struct ContentView: View {
                         tap()
                     } label: {
                         Text("TAP").frame(width: 200, height: 200).background(
-                            !isTrickActive ? lime : .red
+                            !isTrickActive ? Color.lime : .red
                         )
                         .clipShape(
                             Circle()
@@ -263,7 +260,7 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding()
-            .background(bgColor)
+            .background(Color.bgColor)
             .foregroundColor(.white)
 
             if phase == .over {
@@ -296,7 +293,7 @@ struct ContentView: View {
 
                 Text("\(score)")
                     .font(.system(size: 72, weight: .black))
-                    .foregroundColor(lime)
+                    .foregroundColor(Color.lime)
                 
                 Spacer().frame(height: 2)
 
@@ -308,7 +305,7 @@ struct ContentView: View {
                 .font(.system(.title3, design: .monospaced))
                 .frame(maxWidth: .infinity)
                 .padding(15)
-                .background(RoundedRectangle(cornerRadius: 24).fill(bgColor))
+                .background(RoundedRectangle(cornerRadius: 24).fill(Color.bgColor))
 
                 Spacer().frame(height: 15)
                 
@@ -321,23 +318,23 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 40)
                         .padding(.vertical, 16)
-                        .background(Capsule().fill(lime))
+                        .background(Capsule().fill(Color.lime))
                 }
 
             }
             .padding()
             .frame(maxWidth: .infinity)
             .padding(.vertical, 24)
-            .background(RoundedRectangle(cornerRadius: 24).fill(card))
-            .overlay(RoundedRectangle(cornerRadius: 24).stroke(border, lineWidth: 3))
+            .background(RoundedRectangle(cornerRadius: 24).fill(Color.card))
+            .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.border, lineWidth: 3))
             .padding(.horizontal, 24)
             
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            .background(bgColor)
+            .background(Color.bgColor)
             .foregroundColor(.white)
     }
 }
 
 #Preview {
-    ContentView()
+    TapFrenzyView()
 }
