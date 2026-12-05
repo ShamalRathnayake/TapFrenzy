@@ -71,6 +71,7 @@ struct LightItUpView: View {
     @State private var nextLightIn: Double = 0.0
     @State private var flashIndex: Int? = nil
     @State private var flashColor: Color = .clear
+    @State private var showLevelUp = false
 
     private var progress: Double {
         guard maxTime > 0 else { return 0 }
@@ -168,6 +169,15 @@ struct LightItUpView: View {
             cards = LightItUpView.makeCards(count: newLevel.cardCount)
         }
         nextLightIn = 0.6
+
+        withAnimation(.spring(duration: 0.3)) {
+            showLevelUp = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+            withAnimation(.easeOut(duration: 0.3)) {
+                showLevelUp = false
+            }
+        }
     }
 
     func gameOver() {
@@ -187,6 +197,7 @@ struct LightItUpView: View {
         cards = LightItUpView.makeCards(count: Level.one.cardCount)
         nextLightIn = 0
         flashIndex = nil
+        showLevelUp = false
     }
 
     func statBlock(
@@ -326,6 +337,17 @@ struct LightItUpView: View {
             .padding()
             .background(Color.bgColor)
             .foregroundColor(.white)
+
+            if showLevelUp {
+                Text("Level \(level.rawValue)!")
+                    .font(.system(size: 44, weight: .heavy))
+                    .foregroundStyle(Color.black)
+                    .padding(.horizontal, 32)
+                    .padding(.vertical, 18)
+                    .background(Capsule().fill(level.color))
+                    .transition(.scale.combined(with: .opacity))
+                    .allowsHitTesting(false)
+            }
 
             if phase == .over {
                 gameOverView
